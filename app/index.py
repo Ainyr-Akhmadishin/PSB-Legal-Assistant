@@ -1,0 +1,68 @@
+import hashlib
+from pathlib import Path
+
+from qdrant_client import QdrantClient
+from qdrant_client.models import Distance, VectorParams, PointStruct
+
+from app.store import build_index
+
+
+client = QdrantClient(url="http://localhost:6333")
+
+
+def ensure_collection(dim: int) -> None:
+    if client.collection_exists("test_collection"):
+        return
+
+    client.create_collection(
+        collection_name="test_collection",
+        vectors_config=VectorParams(size=dim, distance=Distance.DOT),
+    )
+
+
+def get_points(chunks: list[dict], vectors: list[list[float]]) -> list[PointStruct]:
+    if len(chunks) != len(vectors):
+        raise ValueError(f"чанков {len(chunks)}, векторов {len(vectors)}")
+
+    points = []
+
+    for i, vector in enumerate(vectors):
+        data = chunks[i]
+        document_name = data.get("document", "unknown")
+        path_name = data.get("path", "unknown")
+        clause_name = data.get("clause", "unknown")
+        text = data.get("text", "unknown")
+
+        point = PointStruct(
+            id=int(hashlib.sha256(str(i).encode()).hexdigest()[:16], 16),
+            vector=vector,
+            payload= {
+                "text": text,
+                "document_name": document_name,
+                "path_name": path_name, 
+                "clause_name": clause_name
+            }
+        )
+        points.append(point)
+    return points
+
+
+def save_to_vdb(root: Path = Path(__file__).resolve().parents[1] / "data" / "documents") -> int:
+    root = Path(root)
+    
+    if not root.is_dir():
+        raise NotADirectoryError(root)
+
+    chunks, vectors = build_index(root)
+    if not chunks:
+        return 0
+
+    ensure_collection(len(vectors[0]))
+
+    client.upsert(
+        collection_name="test_collection",
+        wait=True,
+        points=get_points(chunks, vectors),
+    )
+
+    return len(chunks)
