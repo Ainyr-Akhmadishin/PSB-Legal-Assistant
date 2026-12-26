@@ -66,3 +66,34 @@ def save_to_vdb(root: Path = Path(__file__).resolve().parents[2] / "data" / "doc
     )
 
     return len(chunks)
+
+
+def scroll_chunks() -> list[dict]:
+    if not client.collection_exists("test_collection"):
+        return []
+
+    chunks = []
+    offset = None
+
+    while True:
+        points, offset = client.scroll(
+            collection_name="test_collection",
+            limit=100,
+            with_payload=True,
+            with_vectors=False,
+        )
+
+        for point in points:
+            data = point.payload
+            chunks.append({
+                "id": point.id,
+                "text": data.get("text", ""),
+                "document": data.get("document_name", ""),
+                "path": data.get("path_name", ""),
+                "clause": data.get("clause_name", ""),
+            })
+
+        if offset is None:
+            break
+
+    return chunks
