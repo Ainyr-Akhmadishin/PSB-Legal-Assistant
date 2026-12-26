@@ -15,6 +15,7 @@ HEADINGS = [
                r'[\dIVXLC]+(?:[.\-]\d+)*[.)]?(?:\s|$)', re.I),
     re.compile(r'^\s*(article|section|clause|part|chapter|annex|appendix)\s+'
                r'[\dIVXLC]+(?:[.\-]\d+)*[.)]?(?:\s|$)', re.I),
+    re.compile(r'^\s*\d+[.)]\s+\S.*$'),
     re.compile(r'^\s*\d+(?:[.\-]\d+)+(?:[.)])?(?=\s|$)'),
     re.compile(r'^\s*(?:\(\d+(?:\.\d+)*\)|\d+\))(?=\s|$)'),
     re.compile(r'^\s*[IVXLC]+\.(?=\s|$)'),

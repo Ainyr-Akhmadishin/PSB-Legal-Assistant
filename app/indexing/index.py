@@ -34,7 +34,7 @@ def get_points(chunks: list[dict], vectors: list[list[float]]) -> list[PointStru
         text = data.get("text", "unknown")
 
         point = PointStruct(
-            id=int(hashlib.sha256(str(i).encode()).hexdigest()[:16], 16),
+            id=int(hashlib.sha256((document_name + str(i)).encode()).hexdigest()[:16], 16),
             vector=vector,
             payload= {
                 "text": text,
