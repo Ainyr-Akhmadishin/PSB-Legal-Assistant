@@ -1,10 +1,6 @@
 import os
-from pathlib import Path
 
 from sentence_transformers import SentenceTransformer
-
-from app.ingest import load_docs
-
 
 
 EMB_MODEL = os.getenv("EMB_MODEL", "intfloat/multilingual-e5-large")

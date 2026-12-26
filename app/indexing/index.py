@@ -4,7 +4,7 @@ from pathlib import Path
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams, PointStruct
 
-from app.store import build_index
+from app.indexing.store import build_index
 
 
 client = QdrantClient(url="http://localhost:6333")
@@ -47,7 +47,7 @@ def get_points(chunks: list[dict], vectors: list[list[float]]) -> list[PointStru
     return points
 
 
-def save_to_vdb(root: Path = Path(__file__).resolve().parents[1] / "data" / "documents") -> int:
+def save_to_vdb(root: Path = Path(__file__).resolve().parents[2] / "data" / "documents") -> int:
     root = Path(root)
     
     if not root.is_dir():

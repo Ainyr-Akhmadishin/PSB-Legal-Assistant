@@ -75,12 +75,7 @@ def build_bm25(chunks):
 
 
 def question_terms(question):
-    terms = set(words(question)) - STOP_WORDS
-
-    if "договор" in terms and ("пеня" in terms or "пени" in terms or "штраф" in terms):
-        terms.add("неустойк")
-
-    return terms
+    return set(words(question)) - STOP_WORDS
 
 
 def bm25_scores(model, question):
