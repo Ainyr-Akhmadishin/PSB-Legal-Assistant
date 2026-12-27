@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Юридический ассистент</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 3h7l3 3v15H7z"/>
+                    <path d="M14 3v3h3"/>
+                    <path d="M10 11h4M10 15h4"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1>Юридический ассистент</h1>
+                <p>Ответы с опорой на ваши документы</p>
+            </div>
+        </div>
+
+        <input type="file" id="file-input" accept=".pdf" multiple hidden>
+        <button id="upload-btn" class="upload-btn" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4"/>
+                <path d="m7 9 5-5 5 5"/>
+                <path d="M5 20h14"/>
+            </svg>
+            Загрузить PDF
+        </button>
+    </header>
+
+    <section class="dropzone" id="dropzone" role="button" tabindex="0">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/>
+            <path d="M15 3h6v6"/>
+            <path d="M10 14 21 3"/>
+        </svg>
+        <span id="upload-status">Перетащите PDF сюда или нажмите, чтобы выбрать</span>
+    </section>
+
+    <div id="messages" class="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+            <div class="welcome-icon">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+                     stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/>
+                    <path d="M8 11h8M8 15h5"/>
+                </svg>
+            </div>
+            <h2>Спросите что-нибудь по документам</h2>
+            <p>Найду нужный пункт и сошлюсь на источник.</p>
+            <div class="chips">
+                <button class="chip" type="button" data-question="На какой срок заключён договор?">
+                    На какой срок заключён договор?
+                </button>
+                <button class="chip" type="button" data-question="Какой размер арендной платы?">
+                    Какой размер арендной платы?
+                </button>
+                <button class="chip" type="button" data-question="Какая ответственность за просрочку арендной платы?">
+                    Ответственность за просрочку?
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <form id="chat-form" class="composer">
+        <input id="question-input" type="text" placeholder="Введите вопрос…" autocomplete="off">
+        <button id="send-btn" type="submit" aria-label="Отправить">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19V5"/>
+                <path d="m5 12 7-7 7 7"/>
+            </svg>
+        </button>
+    </form>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

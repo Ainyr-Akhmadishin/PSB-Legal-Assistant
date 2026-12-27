@@ -89,10 +89,18 @@ def replace_citations(text: str, sources: list[dict]) -> str:
     return re.sub(r"\[\s*S\s*(\d+)\s*\]", repl, text, flags=re.I)
 
 
-def answer(question: str) -> dict:
-    found = find_chunks(question = question)
+def answer(question: str, history: list[dict] | None = None) -> dict:
+    history = history or []
 
-    if not has_answer(question=question, found=found):
+    search_query = question
+    previous = next((m["content"] for m in reversed(history)
+                     if m.get("role") == "user" and isinstance(m.get("content"), str)), "")
+    if previous and len(question) < 120:
+        search_query = previous + "\n" + question
+
+    found = find_chunks(question=search_query)
+
+    if not has_answer(question=search_query, found=found):
         return {
             "answer": "В документах ответа нет",
             "sources": []
@@ -107,7 +115,7 @@ def answer(question: str) -> dict:
     for i, item in enumerate(found, start = 1)
     ]
 
-    text = ask_llm(SYSTEM_PROMPT, build_user_prompt(question=question, found=found))
+    text = ask_llm(SYSTEM_PROMPT, build_user_prompt(question=question, found=found), history=history)
     text = replace_citations(text, sources)
 
     return {

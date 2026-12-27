@@ -13,13 +13,21 @@ client = OpenAI(
     base_url=LLM_BASE_URL
 )
 
-def ask_llm(system: str, user: str) -> str:
+def ask_llm(system: str, user: str, history: list[dict] | None = None) -> str:
+    messages = [{"role": "system", "content": system}]
+
+    for message in (history or [])[-8:]:
+        if message.get("role") in ("user", "assistant") and isinstance(message.get("content"), str):
+            messages.append({
+                "role": message["role"],
+                "content": message["content"][:2000],
+            })
+
+    messages.append({"role": "user", "content": user})
+
     response = client.chat.completions.create(
-        model = LLM_MODEL,
-        messages=[
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
+        model=LLM_MODEL,
+        messages=messages,
         temperature=0.1,
     )
 
