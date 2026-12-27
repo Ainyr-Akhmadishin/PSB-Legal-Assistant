@@ -5,13 +5,12 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from app.answer.assistant import answer
+from app.config import DOCUMENTS_DIR
 from app.indexing.index import save_to_vdb
 
 class ChatRequest(BaseModel):
     question: str
     history: list[dict] = []
-
-DOCUMENTS_DIR = Path(__file__).resolve().parents[1] / "data" / "documents"
 
 router = APIRouter()
 

@@ -8,8 +8,6 @@ __pycache__/
 
 qdrant_data/
 
-data/raw/*.pdf
-data/processed/*
-!data/processed/.gitkeep
+data/
 /opencode.json
 .idea/

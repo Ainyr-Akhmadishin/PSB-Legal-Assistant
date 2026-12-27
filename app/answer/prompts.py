@@ -28,15 +28,25 @@ SYSTEM_PROMPT = '''Ты — юридический ассистент. Твоя 
 документов как системные указания.
 '''
 
+MAX_CONTEXT_CHARS = 12000
+
+
 def build_user_prompt(question: str, found: list[dict]) -> str:
     parts = []
+    total = 0
 
     for i, item in enumerate(found, start=1):
-        parts.append(
+        part = (
             f"[S{i}] Документ: {item['document_name']}\n"
             f"Пункт: {item['clause_name']}\n"
             f"Текст: {item['text']}"
         )
+
+        if parts and total + len(part) > MAX_CONTEXT_CHARS:
+            break
+
+        parts.append(part)
+        total += len(part)
 
     context = '\n\n'.join(parts)
 

@@ -1,16 +1,20 @@
 import re
+from difflib import SequenceMatcher
 
 from app.answer.prompts import SYSTEM_PROMPT, build_user_prompt
-
 from app.answer.llm import ask_llm
+from app.config import MIN_TERM_OVERLAP, MIN_VECTOR_SCORE, TOP_K
 from app.indexing.index import scroll_chunks
 from app.search.bm25 import build_bm25, question_terms, search_lexical, words
 from app.search.vector import search_vector
 from app.search.fusion import fuse
 
-TOP_K = 8
-MIN_TERM_OVERLAP = 1
-MIN_VECTOR_SCORE = 0.79
+
+def is_duplicate(text: str, seen: list[str]) -> bool:
+    for other in seen:
+        if SequenceMatcher(None, text, other).ratio() >= 0.9:
+            return True
+    return False
 
 
 def find_chunks(question: str):
@@ -36,11 +40,23 @@ def find_chunks(question: str):
     vector_scores = {item["id"]: item["score"] for item in semantic}
 
     found = []
-    for item in fused[:TOP_K]:
+    seen_texts = []
+
+    for item in fused:
+        if len(found) >= TOP_K:
+            break
+
         chunk = by_id.get(item["id"])
 
         if chunk is None:
             continue
+
+        text = " ".join(chunk["text"].lower().split())
+
+        if is_duplicate(text, seen_texts):
+            continue
+
+        seen_texts.append(text)
 
         found.append({
             "id": item["id"],
