@@ -1,3 +1,8 @@
+import re
+
+from app.answer.prompts import SYSTEM_PROMPT, build_user_prompt
+
+from app.answer.llm import ask_llm
 from app.indexing.index import scroll_chunks
 from app.search.bm25 import build_bm25, question_terms, search_lexical, words
 from app.search.vector import search_vector
@@ -5,7 +10,7 @@ from app.search.fusion import fuse
 
 TOP_K = 8
 MIN_TERM_OVERLAP = 1
-MIN_VECTOR_SCORE = 0.75
+MIN_VECTOR_SCORE = 0.79
 
 
 def find_chunks(question: str):
@@ -69,3 +74,48 @@ def has_answer(question: str, found: list[dict]) -> bool:
         return False
 
     return True
+
+def replace_citations(text: str, sources: list[dict]) -> str:
+
+    by_id = {item["id"]: item for item in sources}
+
+    def repl(match):
+        key = "S" + match.group(1)
+        source = by_id.get(key)
+        if source is None:
+            return match.group(0)
+        return f"«{source['document']}», п. {source['clause']}"
+
+    return re.sub(r"\[\s*S\s*(\d+)\s*\]", repl, text, flags=re.I)
+
+
+def answer(question: str) -> dict:
+    found = find_chunks(question = question)
+
+    if not has_answer(question=question, found=found):
+        return {
+            "answer": "В документах ответа нет",
+            "sources": []
+        }
+
+    sources = [{
+        "id": f"S{i}",
+        "document": item["document_name"],
+        "clause": item["clause_name"],
+        "text": item["text"],
+    }
+    for i, item in enumerate(found, start = 1)
+    ]
+
+    text = ask_llm(SYSTEM_PROMPT, build_user_prompt(question=question, found=found))
+    text = replace_citations(text, sources)
+
+    return {
+        "answer": text,
+        "sources": sources
+    }
+
+
+
+
+    
