@@ -36,7 +36,14 @@ function addMessage(role, text) {
 
 function addPending() {
     const bubble = addMessage("assistant", "");
-    bubble.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+
+    const dots = document.createElement("span");
+    dots.className = "dots";
+    for (let i = 0; i < 3; i += 1) {
+        dots.appendChild(document.createElement("i"));
+    }
+
+    bubble.appendChild(dots);
     return bubble;
 }
 

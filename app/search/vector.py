@@ -1,3 +1,4 @@
+from app.config import QDRANT_COLLECTION
 from app.indexing.embeddings import embed_query
 from app.indexing.index import client
 
@@ -6,7 +7,7 @@ def search_vector(question: str, limit: int = 60):
     vector_question = embed_query(question)
 
     result = client.query_points(
-        collection_name="test_collection",
+        collection_name=QDRANT_COLLECTION,
         query=vector_question,
         limit = limit,
         with_payload=True

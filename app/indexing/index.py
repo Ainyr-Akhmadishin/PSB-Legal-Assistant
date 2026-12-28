@@ -4,19 +4,19 @@ from pathlib import Path
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams, PointStruct
 
-from app.config import DOCUMENTS_DIR
+from app.config import DOCUMENTS_DIR, QDRANT_COLLECTION, QDRANT_URL
 from app.indexing.store import build_index
 
 
-client = QdrantClient(url="http://localhost:6333")
+client = QdrantClient(url=QDRANT_URL)
 
 
 def ensure_collection(dim: int) -> None:
-    if client.collection_exists("test_collection"):
+    if client.collection_exists(QDRANT_COLLECTION):
         return
 
     client.create_collection(
-        collection_name="test_collection",
+        collection_name=QDRANT_COLLECTION,
         vectors_config=VectorParams(size=dim, distance=Distance.DOT),
     )
 
@@ -61,7 +61,7 @@ def save_to_vdb(root: Path = DOCUMENTS_DIR) -> int:
     ensure_collection(len(vectors[0]))
 
     client.upsert(
-        collection_name="test_collection",
+        collection_name=QDRANT_COLLECTION,
         wait=True,
         points=get_points(chunks, vectors),
     )
@@ -70,7 +70,7 @@ def save_to_vdb(root: Path = DOCUMENTS_DIR) -> int:
 
 
 def scroll_chunks() -> list[dict]:
-    if not client.collection_exists("test_collection"):
+    if not client.collection_exists(QDRANT_COLLECTION):
         return []
 
     chunks = []
@@ -78,7 +78,7 @@ def scroll_chunks() -> list[dict]:
 
     while True:
         points, offset = client.scroll(
-            collection_name="test_collection",
+            collection_name=QDRANT_COLLECTION,
             limit=100,
             offset=offset,
             with_payload=True,

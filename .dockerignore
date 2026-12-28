@@ -1,0 +1,13 @@
+.env
+.venv/
+.git/
+.gitignore
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+data/
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore

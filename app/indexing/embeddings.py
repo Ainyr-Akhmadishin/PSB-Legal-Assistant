@@ -1,9 +1,6 @@
-import os
-
 from sentence_transformers import SentenceTransformer
 
-
-EMB_MODEL = os.getenv("EMB_MODEL", "intfloat/multilingual-e5-large")
+from app.config import EMB_MODEL
 
 model = SentenceTransformer(EMB_MODEL)
 
